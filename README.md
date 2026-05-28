@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Research Helper
 
-## Getting Started
+A personal research paper assistant that helps you manage, search, and chat with academic papers. Upload PDFs or fetch papers from ArXiv, then ask questions about them using RAG-based AI.
 
-First, run the development server:
+## Features
+
+- **Paper Management** — Upload PDFs or fetch from ArXiv by URL/ID
+- **Automatic PDF Parsing** — Extracts title, authors, sections, figures, tables, code blocks, and references
+- **Semantic Search (RAG)** — Ask questions about your papers; the app retrieves the most relevant sections and answers via GPT-4o-mini
+- **AI Extraction** — Automatically extracts structured insights (summary, problem, solution, findings, limitations) from any paper
+- **Projects** — Group papers into named projects and chat across all papers in a project
+- **Per-Paper Notes** — Write and organize markdown notes with optional section headings
+- **Chat Sessions** — Multi-session chat history per paper or project with streaming responses
+- **Figure Display** — Extracted figures from PDFs shown inline in chat results
+
+## Built With
+
+| Layer | Technology |
+|---|---|
+| Framework | [Next.js 16](https://nextjs.org/) (App Router, React 19, TypeScript) |
+| Styling | [Tailwind CSS 4](https://tailwindcss.com/) with Nord theme |
+| Database | SQLite via [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) |
+| AI / Embeddings | [OpenAI API](https://platform.openai.com/) (gpt-4o-mini, text-embedding-3-small) |
+| PDF Parsing | Python + [pymupdf](https://pymupdf.readthedocs.io/) |
+| Animations | [Framer Motion](https://motion.dev/) |
+| Icons | [Lucide React](https://lucide.dev/) |
+| Components | React Markdown, remark-gfm, react-syntax-highlighter |
+
+## Prerequisites
+
+- **Node.js** >= 18
+- **Python 3** with `pip`
+- An **OpenAI API key**
+
+## Setup
+
+```bash
+# 1. Clone the repo
+git clone <repo-url>
+cd research-helper
+
+# 2. Set up environment
+cp env.example .env
+# Add your OPENAI_API_KEY to .env
+
+# 3. Install Node.js dependencies
+npm install
+
+# 4. Set up Python virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+deactivate
+```
+
+## Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The database (`data/research-helper.db`) and upload directories are created automatically on first use.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Production
 
-## Learn More
+```bash
+npm run build
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/          — Next.js App Router: pages, API routes, layout, global styles
+components/   — React components: chat, notes, upload, UI primitives
+lib/          — Server logic: database, embedding, chunking, vector search, OpenAI client
+scripts/      — Python PDF parser (pymupdf)
+uploads/      — Uploaded PDF files
+data/         — SQLite database + extracted figure images
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API Overview
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/parse` | Upload PDF or fetch from ArXiv — parse, chunk, embed |
+| `GET /api/papers` | List all papers |
+| `GET/DELETE /api/papers/[id]` | Get or delete a paper |
+| `POST /api/chat` | Ask a question (RAG) — streaming response |
+| `GET /api/extract/[id]` | Extract structured insights from a paper |
+| `GET/POST /api/projects` | List / create projects |
+| `GET/PATCH/DELETE /api/projects/[id]` | Project CRUD |
+| `POST/DELETE /api/projects/[id]/papers` | Add / remove papers in a project |
+| `GET/POST /api/sessions` | List / create chat sessions |
+| `GET/PATCH/DELETE /api/sessions/[id]` | Session CRUD |
+| `GET/POST/DELETE /api/notes` | Per-paper notes |
+| `GET /api/figures/[...path]` | Serve extracted figure images |
