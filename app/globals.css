@@ -47,3 +47,23 @@ a, button:not(:disabled) { cursor: pointer; }
   background: var(--color-nord-300);
   opacity: 0.8;
 }
+
+/* Overview/notes colorful scrollbar */
+.overview-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.overview-scroll::-webkit-scrollbar-track {
+  background: rgba(136, 192, 208, 0.08);
+  border-radius: 3px;
+}
+.overview-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-nord-accent);
+  border-radius: 3px;
+}
+.overview-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-nord-teal);
+}
+.overview-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-nord-accent) rgba(136, 192, 208, 0.08);
+}

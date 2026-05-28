@@ -325,7 +325,7 @@ export function ChatPanel({ paperIds, projectId }: Props) {
             <Plus size={14} /> New Chat
           </Button>
         </div>
-        <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
+        <div className="flex-1 overflow-y-auto overview-scroll p-2 space-y-0.5">
           {sessions.map((s) => {
             const display = getDisplayName(s);
             return (
@@ -355,7 +355,7 @@ export function ChatPanel({ paperIds, projectId }: Props) {
 
       {/* Chat area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto overview-scroll px-3 py-4 space-y-4">
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-nord-300 gap-3">
               <ChatIllustration className="w-24 h-24 opacity-50" />

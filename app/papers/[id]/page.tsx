@@ -5,10 +5,13 @@ import { useParams, useRouter } from "next/navigation";
 import { ChatPanel } from "@/components/chat-panel";
 import { NoteEditor } from "@/components/note-editor";
 import { motion } from "framer-motion";
-import { ArrowLeft, Loader2, Trash2, FileText, MessageSquare, StickyNote } from "lucide-react";
+import { ArrowLeft, Loader2, Trash2, FileText, MessageSquare, StickyNote, Book } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import dynamic from "next/dynamic";
+
+const PdfViewer = dynamic(() => import("@/components/pdf-viewer"), { ssr: false });
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -18,6 +21,7 @@ interface Paper {
   authors: string;
   year: number;
   status: string;
+  file_path: string | null;
   parsed_json: string;
   created_at: string;
 }
@@ -47,7 +51,7 @@ export default function PaperPage() {
   const [paper, setPaper] = useState<Paper | null>(null);
   const [doc, setDoc] = useState<DoclingResult | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<"overview" | "qa" | "notes">("overview");
+  const [tab, setTab] = useState<"overview" | "qa" | "notes" | "pdf">("overview");
   const [extracted, setExtracted] = useState<Extracted | null>(null);
   const [extLoading, setExtLoading] = useState(false);
 
@@ -99,6 +103,7 @@ export default function PaperPage() {
 
   const tabs = [
     { key: "overview" as const, label: "Overview", icon: FileText },
+    { key: "pdf" as const, label: "PDF", icon: Book },
     { key: "qa" as const, label: "Q&A", icon: MessageSquare },
     { key: "notes" as const, label: "Notes", icon: StickyNote },
   ];
@@ -164,10 +169,10 @@ export default function PaperPage() {
 
       {/* Content */}
       <div className="flex-1 flex flex-col min-h-0">
-        <div className="flex-1 max-w-6xl mx-auto px-3 w-full flex flex-col min-h-0">
-          {tab === "overview" && doc && (
-            <div className="overflow-y-auto min-h-0">
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5 pt-4 pb-4">
+        {tab === "overview" && doc && (
+          <div className="flex-1 overflow-y-auto min-h-0 overview-scroll">
+            <div className="max-w-6xl mx-auto px-3 pb-4">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5 pt-4">
               {/* Extracted insight blocks */}
               {extLoading ? (
                 <div className="space-y-3">
@@ -198,28 +203,44 @@ export default function PaperPage() {
               ) : null}
             </motion.div>
             </div>
-          )}
+          </div>
+        )}
 
-          {tab === "overview" && !doc && (
-            <div className="flex items-center justify-center h-32 text-nord-300 pt-4">
-              <p>No parsed content available</p>
-            </div>
-          )}
+        {tab === "overview" && !doc && (
+          <div className="flex-1 flex items-center justify-center text-nord-300">
+            <p>No parsed content available</p>
+          </div>
+        )}
 
-          {tab === "qa" && (
-            <div className="flex-1 flex flex-col min-h-0">
+        {tab === "qa" && (
+          <div className="flex-1 flex flex-col min-h-0">
+            <div className="flex-1 max-w-6xl mx-auto px-3 w-full flex flex-col min-h-0">
               <ChatPanel paperIds={[id]} />
             </div>
-          )}
+          </div>
+        )}
 
-          {tab === "notes" && (
-            <div className="overflow-y-auto min-h-0">
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-4xl pt-4 pb-4">
+        {tab === "notes" && (
+          <div className="flex-1 overflow-y-auto min-h-0 overview-scroll">
+            <div className="max-w-6xl mx-auto px-3 pb-4">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-4xl pt-4">
                 <NoteEditor paperId={id} />
               </motion.div>
             </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        {tab === "pdf" && (
+          <div className="flex-1 flex flex-col min-h-0">
+            {paper.file_path ? (
+              <PdfViewer url={`/api/papers/${id}/pdf`} />
+            ) : (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center justify-center h-32 text-nord-300 pt-4">
+                <p>No PDF file available for this paper</p>
+              </motion.div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
